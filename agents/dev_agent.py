@@ -48,7 +48,11 @@ def dev_node(state):
                         tool_results.append({ "tool": "run_shell", "error": "missing command" })
         
         # Save what was done to the state so QA can review
-        state["code"] = json.dumps({ "dev_notes": result.get("notes", ""), "tool_results": tool_results }, indent=2)
+        state["code"] = json.dumps({ 
+            "dev_notes": result.get("notes", ""), 
+            "tool_results": tool_results,
+            "validation_commands": result.get("validation_commands", [])
+        }, indent=2)
 
     except json.JSONDecodeError:
         state["code"] = f"Failed to parse JSON tool calls. Raw output:\n{raw}"
