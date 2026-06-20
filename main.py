@@ -2,17 +2,14 @@ from core.graph import app
 
 if __name__ == "__main__":
     initial_state = {
-        "user_request": """Build a full Tic-Tac-Toe game in Rust with a CLI interface.
+        "user_request": """Build a Python CLI Todo-List manager.
 Acceptance Criteria:
-- Create a valid Cargo project in 'workspace/tictactoe'
-- Generate Cargo.toml
-- Generate src/main.rs containing the complete game logic for a 3x3 tic tac toe game. Use `char` ('X', 'O', ' ') for the board rather than enums to avoid missing trait derivation issues like PartialEq and Copy.
-- The game must have logic for: turn switching, win detection, draw detection, and handling invalid moves.
-- Generate unit tests for win detection, draw detection, turn switching, and invalid moves. Put the tests INLINE inside src/main.rs at the bottom using #[cfg(test)] mod tests { super::*; } to avoid import issues.
-- You must write the actual implementation and actual tests!
+- Create the project in 'workspace/todoapp'
+- Generate 'todo.py' containing the logic to add, remove, and list tasks. It should store tasks in memory (a list is fine).
+- Generate 'test_todo.py' that imports the logic from 'todo.py' and uses `unittest` to test adding, removing, and listing tasks.
 - Generate README.md
-QA must run 'cargo build' and 'cargo test' inside the 'workspace/tictactoe' directory.
-Do not consider the task complete unless cargo test passes.""",
+QA must run 'python -m unittest test_todo.py' inside the 'workspace/todoapp' directory.
+Do not consider the task complete unless the unittest passes.""",
         "goal": "",
         "steps": [],
         "current_task": {},
