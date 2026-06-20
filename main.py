@@ -5,11 +5,12 @@ if __name__ == "__main__":
         "user_request": """Build a Python CLI Todo-List manager.
 Acceptance Criteria:
 - Create the project in 'workspace/todoapp'
-- Generate 'todo.py' containing the logic to add, remove, and list tasks. It should store tasks in memory (a list is fine).
+- Generate 'todo.py' containing the logic to add, remove, and list tasks. 
+- CRITICAL: 'todo.py' MUST include an interactive command line interface (CLI) at the bottom (e.g. using a `while True:` loop with `input()` or `argparse`) so a user can actually run and use the app.
 - Generate 'test_todo.py' that imports the logic from 'todo.py' and uses `unittest` to test adding, removing, and listing tasks.
 - Generate README.md
 QA must run 'python -m unittest test_todo.py' inside the 'workspace/todoapp' directory.
-Do not consider the task complete unless the unittest passes.""",
+Do not consider the task complete unless the unittest passes and the CLI block exists.""",
         "goal": "",
         "steps": [],
         "current_task": {},
