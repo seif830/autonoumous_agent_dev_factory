@@ -1,0 +1,6 @@
+langgraph
+openai
+pydantic
+requests
+playwright
+python-dotenv
