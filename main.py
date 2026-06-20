@@ -6,7 +6,7 @@ if __name__ == "__main__":
 Acceptance Criteria:
 - Create a valid Cargo project in 'workspace/tictactoe'
 - Generate Cargo.toml
-- Generate src/main.rs containing the complete game logic for a 3x3 tic tac toe game.
+- Generate src/main.rs containing the complete game logic for a 3x3 tic tac toe game. Use `char` ('X', 'O', ' ') for the board rather than enums to avoid missing trait derivation issues like PartialEq and Copy.
 - The game must have logic for: turn switching, win detection, draw detection, and handling invalid moves.
 - Generate unit tests for win detection, draw detection, turn switching, and invalid moves. Put the tests INLINE inside src/main.rs at the bottom using #[cfg(test)] mod tests { super::*; } to avoid import issues.
 - You must write the actual implementation and actual tests!

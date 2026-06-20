@@ -7,17 +7,21 @@ from tools.shell_tools import run_shell
 
 def qa_node(state):
     # Auto-run tests for QA
+    build_result = run_shell("cd workspace/tictactoe && cargo build --release")
     test_result = run_shell("cd workspace/tictactoe && cargo test")
     
     # Pass the dev's output (tool results) to QA
-    qa_context = f"Review the following development output:\n{state['code']}\n\nHere is the automatic test run result:\nStdout:\n{test_result.get('stdout')}\nStderr:\n{test_result.get('stderr')}\nReturn code: {test_result.get('code')}"
+    qa_context = f"Review the following development output:\n{state['code']}\n\nHere is the automatic build result:\nStdout:\n{build_result.get('stdout')}\nStderr:\n{build_result.get('stderr')}\n\nHere is the automatic test run result:\nStdout:\n{test_result.get('stdout')}\nStderr:\n{test_result.get('stderr')}\nReturn code: {test_result.get('code')}"
     
     raw = call_llm(QA_PROMPT, qa_context, agent="qa")
     
     json_match = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', raw)
     json_str = json_match.group(1) if json_match else raw
 
-    tool_results = [{ "tool": "run_shell", "command": "cd workspace/tictactoe && cargo test", "result": test_result }]
+    tool_results = [
+        { "tool": "run_shell", "command": "cd workspace/tictactoe && cargo build --release", "result": build_result },
+        { "tool": "run_shell", "command": "cd workspace/tictactoe && cargo test", "result": test_result }
+    ]
     report = {"status": "fail", "issues": ["Failed to process QA"]}
 
     try:
@@ -29,9 +33,9 @@ def qa_node(state):
             report.setdefault("issues", []).append("Automatic test execution found 0 tests. Tests are required.")
 
         # If any test or build fails, forcefully mark QA as failed regardless of LLM output
-        if test_result.get("code", 1) != 0:
+        if test_result.get("code", 1) != 0 or build_result.get("code", 1) != 0:
             report["status"] = "fail"
-            report.setdefault("issues", []).append(f"Automatic test execution failed with code {test_result.get('code')}")
+            report.setdefault("issues", []).append(f"Build or test failed. Build code: {build_result.get('code')}, Test code: {test_result.get('code')}")
                         
         report["tool_execution_evidence"] = tool_results
 
