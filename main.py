@@ -2,18 +2,14 @@ from core.graph import app
 
 if __name__ == "__main__":
     initial_state = {
-        "user_request": """Build a simple Hello World Cargo project in Rust.
+        "user_request": """Build a full Tic-Tac-Toe game in Rust with a CLI interface.
 Acceptance Criteria:
-- Create a valid Cargo project in 'workspace/tictactoe' (I know it's named tictactoe, just generate a hello world)
+- Create a valid Cargo project in 'workspace/tictactoe'
 - Generate Cargo.toml
-- Generate src/main.rs with a simple main function that prints Hello World. Include an inline test that just asserts true.
-```rust
-fn main() { println!("Hello"); }
-#[cfg(test)]
-mod tests {
-    #[test] fn test_hello() { assert!(true); }
-}
-```
+- Generate src/main.rs containing the complete game logic for a 3x3 tic tac toe game.
+- The game must have logic for: turn switching, win detection, draw detection, and handling invalid moves.
+- Generate unit tests for win detection, draw detection, turn switching, and invalid moves. Put the tests INLINE inside src/main.rs at the bottom using #[cfg(test)] mod tests { super::*; } to avoid import issues.
+- You must write the actual implementation and actual tests!
 - Generate README.md
 QA must run 'cargo build' and 'cargo test' inside the 'workspace/tictactoe' directory.
 Do not consider the task complete unless cargo test passes.""",

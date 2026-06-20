@@ -6,28 +6,32 @@ from tools.browser_tool import browser_run
 from tools.shell_tools import run_shell
 
 def qa_node(state):
+    # Auto-run tests for QA
+    test_result = run_shell("cd workspace/tictactoe && cargo test")
+    
     # Pass the dev's output (tool results) to QA
-    qa_context = f"Review the following development output:\n{state['code']}"
+    qa_context = f"Review the following development output:\n{state['code']}\n\nHere is the automatic test run result:\nStdout:\n{test_result.get('stdout')}\nStderr:\n{test_result.get('stderr')}\nReturn code: {test_result.get('code')}"
+    
     raw = call_llm(QA_PROMPT, qa_context, agent="qa")
     
     json_match = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', raw)
     json_str = json_match.group(1) if json_match else raw
 
-    # Execute QA tools if any
-    tool_results = []
+    tool_results = [{ "tool": "run_shell", "command": "cd workspace/tictactoe && cargo test", "result": test_result }]
     report = {"status": "fail", "issues": ["Failed to process QA"]}
 
     try:
         report = json.loads(json_str)
-        if "tool_calls" in report:
-            for call in report["tool_calls"]:
-                if call["tool"] == "run_shell":
-                    res = run_shell(call["args"]["command"])
-                    tool_results.append({ "tool": "run_shell", "command": call["args"]["command"], "result": res })
-                    # If any test or build fails, forcefully mark QA as failed
-                    if res.get("code", 1) != 0:
-                        report["status"] = "fail"
-                        report.setdefault("issues", []).append(f"Command failed: {call['args']['command']}\nStdout: {res.get('stdout')}\nStderr: {res.get('stderr')}")
+        
+        # Ensure it actually ran tests!
+        if "0 passed" in test_result.get("stdout", "") and "0 failed" in test_result.get("stdout", ""):
+            report["status"] = "fail"
+            report.setdefault("issues", []).append("Automatic test execution found 0 tests. Tests are required.")
+
+        # If any test or build fails, forcefully mark QA as failed regardless of LLM output
+        if test_result.get("code", 1) != 0:
+            report["status"] = "fail"
+            report.setdefault("issues", []).append(f"Automatic test execution failed with code {test_result.get('code')}")
                         
         report["tool_execution_evidence"] = tool_results
 
