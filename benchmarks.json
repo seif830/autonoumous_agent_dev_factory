@@ -1,0 +1,82 @@
+[
+  {
+    "id": "benchmark_1",
+    "name": "CLI Game",
+    "objective": "Build a command-line Tic-Tac-Toe game.",
+    "acceptance_criteria": [
+      "Playable from terminal",
+      "Turn switching",
+      "Win detection",
+      "Draw detection",
+      "Invalid move handling",
+      "Automated tests",
+      "Successful build",
+      "Successful execution"
+    ]
+  },
+  {
+    "id": "benchmark_2",
+    "name": "REST API",
+    "objective": "Build a simple CRUD API.",
+    "acceptance_criteria": [
+      "Create operation",
+      "Read operation",
+      "Update operation",
+      "Delete operation",
+      "Automated tests",
+      "API documentation",
+      "Successful execution"
+    ]
+  },
+  {
+    "id": "benchmark_3",
+    "name": "Todo Application",
+    "objective": "Build a web-based todo application.",
+    "acceptance_criteria": [
+      "Create tasks",
+      "Edit tasks",
+      "Delete tasks",
+      "Persistence",
+      "Browser validation",
+      "Automated tests"
+    ]
+  },
+  {
+    "id": "benchmark_4",
+    "name": "Mobile Notes Application",
+    "objective": "Build a mobile notes application.",
+    "acceptance_criteria": [
+      "Create notes",
+      "Edit notes",
+      "Delete notes",
+      "Local persistence",
+      "Application launches successfully",
+      "Automated tests"
+    ]
+  },
+  {
+    "id": "benchmark_5",
+    "name": "Backend Service",
+    "objective": "Build a backend service exposing business functionality.",
+    "acceptance_criteria": [
+      "API endpoints",
+      "Data persistence",
+      "Automated tests",
+      "Documentation",
+      "Successful execution"
+    ]
+  },
+  {
+    "id": "benchmark_6",
+    "name": "CLI Calculator",
+    "objective": "Build a command-line calculator utility.",
+    "acceptance_criteria": [
+      "Addition operation",
+      "Subtraction operation",
+      "Multiplication operation",
+      "Division operation",
+      "Automated tests",
+      "Successful execution"
+    ]
+  }
+]

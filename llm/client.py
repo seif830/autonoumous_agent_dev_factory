@@ -47,13 +47,13 @@ TASK_MODEL_MAP = {
     "devops": "qwen/qwen-2.5-72b-instruct",  # Config generation - affordable
 }
 
-# Fallback chain: use CHEAP paid models on OpenRouter (still 90% cheaper than OpenAI!)
+# Fallback chain: use FREE models on OpenRouter, Google AI Studio, and Alibaba Dashscope
 FALLBACK_CHAINS = {
-    "orchestrator": ["meta-llama/llama-3.1-8b-instruct", "mistralai/mistral-7b-instruct", "gpt-3.5-turbo"],
-    "pm": ["meta-llama/llama-3.1-8b-instruct", "mistralai/mistral-7b-instruct", "gpt-3.5-turbo"],
-    "dev": ["meta-llama/llama-3.1-70b-instruct", "qwen/qwen-2-72b-instruct", "gpt-4-turbo"],
-    "qa": ["meta-llama/llama-3.1-8b-instruct", "mistralai/mistral-7b-instruct", "gpt-3.5-turbo"],
-    "devops": ["meta-llama/llama-3.1-8b-instruct", "mistralai/mistral-7b-instruct", "gpt-3.5-turbo"],
+    "orchestrator": ["gemini-2.5-flash", "qwen-max", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"],
+    "pm": ["gemini-2.5-flash", "qwen-max", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"],
+    "dev": ["gemini-2.5-flash", "qwen-coder-32b-instruct", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"],
+    "qa": ["gemini-2.5-flash", "qwen-coder-32b-instruct", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"],
+    "devops": ["gemini-2.5-flash", "qwen-max", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"],
 }
 
 
@@ -65,10 +65,14 @@ class LLMClient:
         self.openai_client = None
         self.openrouter_client = None
         self.ollama_client = None
+        self.google_client = None
+        self.alibaba_client = None
         
         # Load API keys from environment
         self.openai_key = os.getenv("OPENAI_API_KEY")
         self.openrouter_key = os.getenv("OPENROUTER_API_KEY")
+        self.google_key = os.getenv("GOOGLE_API_KEY")
+        self.alibaba_key = os.getenv("ALIBABA_API_KEY")
         self.ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
         
         # Initialize available clients
@@ -82,6 +86,20 @@ class LLMClient:
                 base_url="https://openrouter.ai/api/v1"
             )
             logger.info("✓ OpenRouter client initialized (Claude, Qwen, etc.)")
+            
+        if self.google_key:
+            self.google_client = OpenAI(
+                api_key=self.google_key,
+                base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
+            )
+            logger.info("✓ Google AI Studio client initialized (Gemini)")
+            
+        if self.alibaba_key:
+            self.alibaba_client = OpenAI(
+                api_key=self.alibaba_key,
+                base_url="https://dashscope.aliyuncs.com/compatible-mode/v1"
+            )
+            logger.info("✓ Alibaba Cloud / DashScope client initialized (Qwen)")
         
         # Try to connect to Ollama
         try:
@@ -94,14 +112,18 @@ class LLMClient:
             logger.warning(f"Ollama not available: {e}")
         
         # Check if we have at least one provider
-        if not any([self.openai_client, self.openrouter_client, self.ollama_client]):
-            logger.error("❌ No LLM providers configured! Set OPENAI_API_KEY or OPENROUTER_API_KEY")
+        if not any([self.openai_client, self.openrouter_client, self.ollama_client, self.google_client, self.alibaba_client]):
+            logger.error("❌ No LLM providers configured! Set an API key in .env")
     
     def get_client_for_model(self, model: str) -> Optional[OpenAI]:
         """Determine which client to use for a given model"""
         if model.startswith("ollama/"):
             return self.ollama_client
-        elif model.startswith(("anthropic/", "qwen/", "mistralai/", "meta-llama/", "google/")):
+        elif model.startswith("gemini-"):
+            return self.google_client
+        elif model.startswith("qwen-"):
+            return self.alibaba_client
+        elif "/" in model: # OpenRouter models contain a slash (e.g. meta-llama/llama...)
             return self.openrouter_client
         else:
             return self.openai_client

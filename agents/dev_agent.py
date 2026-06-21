@@ -56,6 +56,9 @@ def dev_node(state):
 
     except json.JSONDecodeError:
         state["code"] = f"Failed to parse JSON tool calls. Raw output:\n{raw}"
+    except AttributeError:
+        # Occurs if LLM hallucinated a JSON array instead of an object mapping
+        state["code"] = f"Invalid JSON structure (not a dict). Raw output:\n{raw}"
 
     state["status"] = "dev_done"
 

@@ -1,16 +1,37 @@
 from core.graph import app
+import argparse
+import json
+import os
+
+def load_benchmark(benchmark_id):
+    if not os.path.exists("benchmarks.json"):
+        return None
+    with open("benchmarks.json", "r") as f:
+        benchmarks = json.load(f)
+        for b in benchmarks:
+            if b["id"] == benchmark_id:
+                return b
+    return None
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Run Autonomous Agent Factory")
+    parser.add_argument("--benchmark", type=str, help="Run a specific benchmark ID from benchmarks.json")
+    parser.add_argument("--prompt", type=str, help="Custom prompt string to execute", default="Build a robust CLI Todo-List manager.")
+    args = parser.parse_args()
+    
+    request_str = args.prompt
+    
+    if args.benchmark:
+        bm = load_benchmark(args.benchmark)
+        if bm:
+            request_str = f"Objective: {bm['objective']}\n\nAcceptance Criteria:\n- " + "\n- ".join(bm['acceptance_criteria'])
+            print(f"Running {bm['id']} - {bm['name']}")
+        else:
+            print(f"Benchmark {args.benchmark} not found!")
+            exit(1)
+
     initial_state = {
-        "user_request": """Build a Python CLI Todo-List manager.
-Acceptance Criteria:
-- Create the project in 'workspace/todoapp'
-- Generate 'todo.py' containing the logic to add, remove, and list tasks. 
-- CRITICAL: 'todo.py' MUST include an interactive command line interface (CLI) at the bottom (e.g. using a `while True:` loop with `input()` or `argparse`) so a user can actually run and use the app.
-- Generate 'test_todo.py' that imports the logic from 'todo.py' and uses `unittest` to test adding, removing, and listing tasks.
-- Generate README.md
-QA must run 'python -m unittest test_todo.py' inside the 'workspace/todoapp' directory.
-Do not consider the task complete unless the unittest passes and the CLI block exists.""",
+        "user_request": request_str,
         "goal": "",
         "steps": [],
         "current_task": {},
