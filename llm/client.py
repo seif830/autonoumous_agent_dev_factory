@@ -49,11 +49,11 @@ TASK_MODEL_MAP = {
 
 # Fallback chain: use FREE models on OpenRouter, Google AI Studio, and Alibaba Dashscope
 FALLBACK_CHAINS = {
-    "orchestrator": ["gemini-2.5-flash", "qwen-max", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"],
-    "pm": ["gemini-2.5-flash", "qwen-max", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"],
-    "dev": ["gemini-2.5-flash", "qwen-coder-32b-instruct", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"],
-    "qa": ["gemini-2.5-flash", "qwen-coder-32b-instruct", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"],
-    "devops": ["gemini-2.5-flash", "qwen-max", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/free"],
+    "orchestrator": ["gemini-2.5-flash", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/auto"],
+    "pm": ["gemini-2.5-flash", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/auto"],
+    "dev": ["gemini-2.5-flash", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/auto"],
+    "qa": ["gemini-2.5-flash", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/auto"],
+    "devops": ["gemini-2.5-flash", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/auto"],
 }
 
 

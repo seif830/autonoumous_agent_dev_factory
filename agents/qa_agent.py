@@ -1,59 +1,65 @@
 import json
 import re
 from llm.client import call_llm
-from llm.prompts import QA_PROMPT
+from llm.prompts import QA_PROMPT, QA_EVAL_PROMPT
 from tools.browser_tool import browser_run
 from tools.shell_tools import run_shell
 
 def qa_node(state):
-    try:
-        dev_data = json.loads(state["code"])
-        validation_commands = dev_data.get("validation_commands", [])
-    except (json.JSONDecodeError, TypeError):
-        validation_commands = []
-
-    if not validation_commands:
-        # Fallback to an empty result if no commands provided
-        tool_results = []
-        qa_context = f"Review the following development output:\n{state['code']}\n\nNo validation_commands were provided by the developer."
+    # Step 1: QA generates independent tool calls based on PM specs
+    qa_context = f"Acceptance Criteria:\n{state.get('acceptance_criteria', '')}\n\nDeveloper Output:\n{state.get('code', '')}"
+    
+    raw_calls = call_llm(QA_PROMPT, qa_context, agent="qa")
+    
+    # Improved JSON extraction to handle LLM output variations
+    json_match = re.search(r'```(?:json)?\s*({[\s\S]*})\s*```', raw_calls)
+    if json_match:
+        json_str = json_match.group(1)
     else:
-        # Auto-run dynamic validation commands for QA
-        tool_results = []
-        qa_context = f"Review the following development output:\n{state['code']}\n\nHere are the automatic validation run results:\n"
-        for cmd in validation_commands:
-            res = run_shell(cmd)
-            tool_results.append({ "tool": "run_shell", "command": cmd, "result": res })
-            qa_context += f"Command: {cmd}\nStdout:\n{res.get('stdout')}\nStderr:\n{res.get('stderr')}\nReturn code: {res.get('code')}\n\n"
-    
-    raw = call_llm(QA_PROMPT, qa_context, agent="qa")
-    
-    json_match = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', raw)
-    json_str = json_match.group(1) if json_match else raw
+        # Fallback for cases where LLM doesn't use code blocks
+        json_str = raw_calls
 
-    report = {"status": "fail", "issues": ["Failed to process QA"]}
-
+    tool_results = []
+    
     try:
-        report = json.loads(json_str)
-        
-        if not validation_commands:
-            report["status"] = "fail"
-            report.setdefault("issues", []).append("No validation commands were provided by dev. Tests are required.")
+        qa_data = json.loads(json_str)
+        if "tool_calls" in qa_data:
+            for call in qa_data["tool_calls"]:
+                if call.get("tool") == "run_shell":
+                    cmd = call["args"]["command"]
+                    res = run_shell(cmd)
+                    tool_results.append({ "tool": "run_shell", "command": cmd, "result": res })
+    except json.JSONDecodeError:
+        pass # If QA fails to write tool calls, we'll let the eval prompt fail it
 
-        # Force fail if any command failed
+    # Step 2: Pass execution evidence back to QA for final Pass/Fail
+    eval_context = f"Acceptance Criteria:\n{state.get('acceptance_criteria', '')}\n\n"
+    if not tool_results:
+        eval_context += "You failed to output any valid tool commands to test the system! You must fail the validation.\n"
+    else:
+        eval_context += "Here is the evidence from your independent shell executions:\n"
+        for tr in tool_results:
+            res = tr["result"]
+            eval_context += f"Command: {tr['command']}\nStdout:\n{res.get('stdout')}\nStderr:\n{res.get('stderr')}\nReturn code: {res.get('code')}\n\n"
+
+    raw_eval = call_llm(QA_EVAL_PROMPT, eval_context, agent="qa")
+    
+    eval_match = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', raw_eval)
+    eval_str = eval_match.group(1) if eval_match else raw_eval
+
+    report = {"status": "fail", "issues": ["Failed to process QA Eval"]}
+    
+    try:
+        report = json.loads(eval_str)
+        # Force fail if any of QA's own tests failed to compile or returned a bad code
         for tr in tool_results:
             if tr["result"].get("code", 1) != 0:
                 report["status"] = "fail"
-                report.setdefault("issues", []).append(f"Validation failed: {tr['command']}")
-                break
-                        
-        report["tool_execution_evidence"] = tool_results
-
+                report.setdefault("issues", []).append(f"Independent validation command failed: {tr['command']}")
     except json.JSONDecodeError:
-        report = {"status": "fail", "issues": ["QA failed to produce valid JSON output", raw], "notes": raw}
+        report = {"status": "fail", "issues": ["QA Eval failed to produce valid JSON output", raw_eval]}
 
-    if "browser_actions" in report:
-        report["browser_result"] = browser_run(report["browser_actions"])
-
+    report["tool_execution_evidence"] = tool_results
     state["qa_report"] = report
 
     if report.get("status") == "pass":

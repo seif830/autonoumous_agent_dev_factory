@@ -60,6 +60,7 @@ def dev_node(state):
         # Occurs if LLM hallucinated a JSON array instead of an object mapping
         state["code"] = f"Invalid JSON structure (not a dict). Raw output:\n{raw}"
 
+    print(f"DEV AGENT OUTPUT:\n{state['code']}")
     state["status"] = "dev_done"
 
     return state
