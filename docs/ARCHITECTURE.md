@@ -111,9 +111,21 @@ Each agent is a specialized node in the LangGraph workflow:
 
 #### Product Manager Agent
 - **File**: `agents/pm_agent.py`
-- **Purpose**: Strategic planning, architecture decisions, roadmap creation
+- **Purpose**: Strategic planning, requirement analysis, acceptance criteria creation
 - **Permissions**: Read-only
-- **Outputs**: ProjectPlan objects with structured steps
+- **Outputs**: High-level project specifications
+
+#### Architect Agent (Milestone 3)
+- **File**: `agents/architect_agent.py`
+- **Purpose**: System design, technology stack selection, API contract definition
+- **Permissions**: Write to Shared Memory
+- **Outputs**: Architecture documents and technical guidelines
+
+#### Project Manager Agent
+- **File**: `agents/project_manager_agent.py`
+- **Purpose**: Breaks down objectives into atomic tasks, maintains the Persistent Task Queue, assigns work
+- **Permissions**: Write to Task Queue
+- **Outputs**: Actionable backlog tickets
 
 #### Developer Agent
 - **File**: `agents/dev_agent.py`

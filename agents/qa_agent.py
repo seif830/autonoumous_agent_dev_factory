@@ -4,8 +4,15 @@ from llm.client import call_llm
 from llm.prompts import QA_PROMPT, QA_EVAL_PROMPT
 from tools.browser_tool import browser_run
 from tools.shell_tools import run_shell
+from memory.task_queue import TaskQueue
+from memory.shared_memory import SharedMemory
 
 def qa_node(state):
+    queue = TaskQueue()
+    mem = SharedMemory()
+    current_task = state.get("current_task", {})
+    task_id = current_task.get("id")
+
     # Step 1: QA generates independent tool calls based on PM specs
     qa_context = f"Acceptance Criteria:\n{state.get('acceptance_criteria', '')}\n\nDeveloper Output:\n{state.get('code', '')}"
     
@@ -63,9 +70,18 @@ def qa_node(state):
     state["qa_report"] = report
 
     if report.get("status") == "pass":
-        state["status"] = "completed"
+        # Hand off to merge agent
+        state["status"] = "qa_passed"
     else:
         state["status"] = "qa_failed"
         state["retry_count"] += 1
+        if task_id:
+            # Re-queue the task with feedback
+            queue.update_task_status(task_id, "qa_failed", qa_feedback=json.dumps(report["issues"]))
+            state["current_task"]["status"] = "qa_failed"
+            
+            # Log to Error Memory so future tasks learn from it
+            error_summary = f"Failed AC validation. Issues: {', '.join(report.get('issues', []))}"
+            mem.log_error(task_id, error_summary)
 
     return state

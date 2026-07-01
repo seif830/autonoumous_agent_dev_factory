@@ -4,7 +4,7 @@
 
 This platform uses AI agents to autonomously plan, develop, test, and deploy software projects. It intelligently selects the most cost-effective LLM for each task, reducing costs by **90%** compared to using OpenAI alone.
 
----
+--- 
 
 ## 🎯 Cost Optimization
 

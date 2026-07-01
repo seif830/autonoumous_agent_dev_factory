@@ -78,5 +78,20 @@
       "Automated tests",
       "Successful execution"
     ]
+  },
+  {
+    "id": "benchmark_7",
+    "name": "Mini SaaS",
+    "objective": "Build a complete REST API backend for a Mini SaaS application handling Expense Management, User Profiles, Auth, Admin Dashboards, and Email Notifications.",
+    "acceptance_criteria": [
+      "Authentication with secure token/session management",
+      "User profile CRUD operations",
+      "Expense CRUD operations",
+      "Admin dashboard routing and aggregation",
+      "Email notification service layer",
+      "Comprehensive automated testing covering unit and integration",
+      "Successful database deployment and migrations",
+      "Robust error handling and schema validation"
+    ]
   }
 ]

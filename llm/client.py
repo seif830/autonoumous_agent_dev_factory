@@ -49,11 +49,12 @@ TASK_MODEL_MAP = {
 
 # Fallback chain: use FREE models on OpenRouter, Google AI Studio, and Alibaba Dashscope
 FALLBACK_CHAINS = {
-    "orchestrator": ["gemini-2.5-flash", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/auto"],
-    "pm": ["gemini-2.5-flash", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/auto"],
-    "dev": ["gemini-2.5-flash", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/auto"],
-    "qa": ["gemini-2.5-flash", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/auto"],
-    "devops": ["gemini-2.5-flash", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/auto"],
+    "orchestrator": ["google/gemini-2.5-flash-free", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen-2.5-coder-32b-instruct:free"],
+    "pm": ["google/gemini-2.5-flash-free", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen-2.5-coder-32b-instruct:free"],
+    "architect": ["google/gemini-2.5-flash-free", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen-2.5-coder-32b-instruct:free"],
+    "dev": ["google/gemini-2.5-flash-free", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen-2.5-coder-32b-instruct:free"],
+    "qa": ["google/gemini-2.5-flash-free", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen-2.5-coder-32b-instruct:free"],
+    "devops": ["google/gemini-2.5-flash-free", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen-2.5-coder-32b-instruct:free"],
 }
 
 

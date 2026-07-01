@@ -14,3 +14,7 @@ class AgentState(TypedDict):
     max_retries: int
 
     messages: List[Dict[str, str]]
+    
+    # ARR Metrics Tracking
+    failed_task_ids: List[str]      # Track tasks that failed at least once
+    recovered_task_ids: List[str]   # Track failed tasks that eventually passed

@@ -13,7 +13,7 @@ def product_manager_node(state):
     pm_context = f"User Request: {task}"
     raw = call_llm(PRODUCT_MANAGER_PROMPT, pm_context, agent="pm")
     
-    json_match = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', raw)
+    json_match = re.search(r'```(?:json)?\s*({[\s\S]*})\s*```', raw)
     json_str = json_match.group(1) if json_match else raw
 
     try:

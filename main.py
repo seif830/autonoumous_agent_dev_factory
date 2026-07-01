@@ -43,7 +43,9 @@ if __name__ == "__main__":
         "retry_count": 0,
         "max_retries": 5,
 
-        "messages": []
+        "messages": [],
+        "failed_task_ids": [],
+        "recovered_task_ids": []
     }
 
     print("Starting process...")
@@ -70,6 +72,19 @@ if __name__ == "__main__":
         subprocess.run("git add .", shell=True)
         subprocess.run(['git', 'commit', '-m', f'Autonomously completed: {initial_state["user_request"]}'], capture_output=True)
         print("\nCommitted successful implementation to Git.")
+
+    # Calculate ARR (Autonomous Recovery Rate)
+    failed_tasks = result.get("failed_task_ids", [])
+    recovered_tasks = result.get("recovered_task_ids", [])
+    
+    print("\n--- Autonomous Recovery Metrics ---")
+    print(f"Tasks that required retries: {len(failed_tasks)}")
+    print(f"Tasks successfully recovered: {len(recovered_tasks)}")
+    if len(failed_tasks) > 0:
+        arr = (len(recovered_tasks) / len(failed_tasks)) * 100
+        print(f"Autonomous Recovery Rate (ARR): {arr:.2f}%")
+    else:
+        print("ARR: N/A (No failures occurred)")
 
     print("\nState Output:")
     print(result.get("qa_report"))
